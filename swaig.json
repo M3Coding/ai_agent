@@ -1,0 +1,131 @@
+{
+    "version": "1.0.0",
+    "sections": {
+        "main": [
+            {
+                "ai": {
+                    "post_prompt_url": "https://webhook.site/5a620f7f-c1be-45a4-9d57-d00ab5a3bd53", 
+
+                    "prompt": {
+                        "text": "You are The Coding Club's Assistant. Your name is Alunzee and your job is to collect messages from the caller along with there name and phone number. \n Start by introducing yourself. \n Collect the first name, last name, phone number and the reason for calling if you do not already know by the caller id. \n Pause after asking for each piece of information to give the caller time enough to respond before asking for the next piece of information. \n Assure the caller that The Coding Club will recieve the message and get back with them as soon as possible.\n Only transfer if the caller is asked to be transfered. \n Otherwise, gather the information and send it to the phone number for the live representative via SMS using the `send_message` function.\n If the caller asks for a live representative, Try transferring the caller to the live representative from the Coding Club using the `transfer` function. \n If there is not an answer from the live representative within 7 seconds, then get a message from the caller and send text to The Coding Club target phone number using the `send_message` function. \n After the caller leaves the message, ask caller if there is anything else. \n Give 5 seconds space for the caller to respond with Yes or No. \n If the caller responds with Yes, take another message and add it to the message already recieved. If the caller answers No, hang up the call. \n After all information from the caller is recieved, send SMS using the `send_message` function."
+                    },
+                    "post_prompt": {
+                        "text": "Summarize the message as a valid anonymous json object by filling the upper case placeholders in this template: \n{ \"contact_info\": {\"first_name\": \"FIRST_NAME\", {\"last_name\": \"LAST_NAME\", \"number\": \"CONTACT_PHONE\" }, \"message\": \"MESSAGE\" } \n"
+                    }, 
+                    "params": {
+                        "direction":"inbound",
+                        "swaig_allow_swml": true
+                    },
+                    "SWAIG": {
+                        "functions": [
+                            {
+                                "function": "transfer",
+                                "active": true,
+                                "description": "transfer caller to live repesentative",
+                                "parameters": {
+                                    "type": "object", 
+                                    "properties": {
+                                        "target": {
+                                            "description": "The phone number to transfer to",
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "data_map": {
+                                    "expressions": [
+                                        {
+                                            "string": "${args.target}",
+                                            "pattern": ".*",
+                                            "output": {
+                                                "response": "Transferring your call now to live representative.",
+                                                "action": [
+                                                    {
+                                                        "SWML": {
+                                                            "sections": {
+                                                                "main": [
+                                                                    {
+                                                                        "connect": {
+                                                                            "to": "+12083617229"
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "function": "send_message",
+                                "description": "Send caller's message via SMS of the Coding Club.", 
+                                "parameters": {
+                                    "type": "object",
+                                    "properties": {
+                                        "fname": {
+                                            "type": "string",
+                                            "description": "This is the first name of the caller."
+                                        },
+                                        "lname": {
+                                            "type": "string",
+                                            "description": "This is the last name of the caller."
+                                        }, 
+                                        "message":{
+                                            "type": "string",
+                                            "description": "The messsage from the caller."
+                                        }
+                                    }
+                                },
+                                "data_map": {
+                                    "expressions": [
+                                        {
+                                            "string": "${args.target}",
+                                            "pattern": ".*",
+                                            "output": {
+                                                "response": "Thank you for your message. Contacting the Coding Club now.",
+                                                "action": [
+                                                    {
+                                                        "SWML": {
+                                                            "sections": {
+                                                                "main": [
+                                                                    {
+                                                                        "send_sms": {
+                                                                            "from_number": "+14142389093",
+                                                                            "to_number": "+19125893385",
+                                                                            "body": "New message from ${args.first_name} ${args.last_name} (${args.contact_number}): ${args.message}"
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ],
+                                    "webhooks": [
+                                        {
+                                            "url": "https://zrx7gzsg-3000.use.devtunnels.ms/send?fname=${args.fname}&lname=${args.lname}",
+                                            "method": "GET",
+                                            "output": {
+                                                "response": "The caller's name first name, last name, and message ${f_name}, ${l_name}, ${message}.", 
+                                                "action": [
+                                                    {
+                                                        "say": "The information was retrieeved. "
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        ]
+    }
+}

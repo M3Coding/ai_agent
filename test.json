@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "sections": {
+    "main": [
+      {
+        "play": {
+          "url": "say:Thank you reaching out to us."
+        }
+      },
+      {
+        "send_sms": {
+          "from_number": "+14142389093",
+          "to_number": "+19125893385",
+          "body": "New message from I need the coding club to build me a website.  (): I need the coding club to build me a website."
+        }
+      },
+      {
+        "hangup": {}
+      }
+    ]
+  }
+}
